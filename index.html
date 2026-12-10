@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BYTE - Simulador de Entrevistas TI</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+
+  <div class="layout">
+
+    <aside class="sidebar">
+      <div class="logo">
+        <i class="fa-solid fa-robot"></i>
+        <span>BYTE</span>
+      </div>
+
+      <nav class="menu">
+        <button class="menu-btn" id="perfilBtn">
+          <i class="fa-solid fa-user"></i>
+          <span>Perfil do usuário</span>
+        </button>
+
+        <button class="menu-btn active" id="novoChatBtn">
+          <i class="fa-solid fa-plus"></i>
+          <span>Novo chat</span>
+        </button>
+
+        <button class="menu-btn" id="imagensBtn">
+          <i class="fa-regular fa-image"></i>
+          <span>Imagens</span>
+        </button>
+
+        <button class="menu-btn" id="historicoBtn">
+          <i class="fa-solid fa-clock-rotate-left"></i>
+          <span>Histórico</span>
+        </button>
+
+        <button class="menu-btn" id="configBtn">
+          <i class="fa-solid fa-gear"></i>
+          <span>Configurações</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <i class="fa-solid fa-code"></i>
+        <span>Preparação para TI</span>
+      </div>
+    </aside>
+
+    <main class="conteudo">
+
+      <header class="topbar">
+        <div class="status">
+          <span class="status-bola"></span>
+          Assistente online
+        </div>
+        <button class="entrar-btn" id="entrarBtn">Entrar</button>
+      </header>
+
+      <!-- TELA INICIAL -->
+      <section class="tela-inicial" id="telaInicial">
+        <div class="inicio-conteudo">
+          <img src="assets/robo.png" alt="Robô BYTE" class="robo-inicio">
+
+          <h1>Olá, eu sou o Byte!</h1>
+          <p>Seu assistente de preparação para entrevistas de TI.</p>
+
+          <div class="mensagem-inicial">
+            <input
+              type="text"
+              id="mensagemInicial"
+              placeholder="Como posso ajudar você hoje?"
+              autocomplete="off">
+            <button id="enviarInicial" aria-label="Enviar">
+              <i class="fa-solid fa-arrow-up"></i>
+            </button>
+          </div>
+
+          <p class="texto-ajuda">Comece sua preparação para o mercado de tecnologia.</p>
+        </div>
+      </section>
+
+      <!-- TELA DE CADASTRO -->
+      <section class="tela-cadastro escondido" id="telaCadastro">
+        <div class="formulario">
+          <h1>Vamos começar!</h1>
+          <p>Preencha seus dados para iniciar sua entrevista.</p>
+
+          <form id="formCadastro">
+            <label for="nomeUsuario">Nome</label>
+            <input
+              type="text"
+              id="nomeUsuario"
+              placeholder="Digite seu nome"
+              required>
+
+            <label for="experiencia">Nível de experiência</label>
+            <select id="experiencia" required>
+              <option value="">Selecione sua experiência</option>
+              <option value="Iniciante">Iniciante</option>
+              <option value="Médio">Médio</option>
+              <option value="Expert">Expert</option>
+            </select>
+
+            <label for="area">Área de interesse</label>
+            <select id="area" required>
+              <option value="">Selecione uma área</option>
+              <option value="Python">Python</option>
+              <option value="Java">Java</option>
+              <option value="SQL">SQL</option>
+              <option value="Outra">Outra</option>
+            </select>
+
+            <div id="outraAreaContainer" class="escondido">
+              <label for="outraArea">Escolha outra área</label>
+              <select id="outraArea">
+                <option value="">Selecione uma área</option>
+                <option value="Cibersegurança">Cibersegurança</option>
+                <option value="Inteligência Artificial">Inteligência Artificial</option>
+                <option value="Desenvolvimento Web">Desenvolvimento Web</option>
+                <option value="Redes de Computadores">Redes de Computadores</option>
+              </select>
+            </div>
+
+            <p id="erroCadastro" class="erro"></p>
+
+            <div class="botoes-formulario">
+              <button type="button" id="voltarBtn" class="botao-voltar">Voltar</button>
+              <button type="submit" id="comecarBtn" class="botao-comecar">Começar</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- TELA DE CONVERSA -->
+      <section class="tela-chat escondido" id="telaChat">
+        <div class="chat-container">
+          <div class="chat-cabecalho">
+            <h2>Conversa com o Byte</h2>
+            <p>Seu assistente de preparação para TI</p>
+          </div>
+
+          <div class="area-mensagens" id="areaMensagens"></div>
+
+          <div class="chat-opcoes" id="chatOpcoes"></div>
+
+          <div class="chat-entrada" id="chatEntrada">
+            <input
+              type="text"
+              id="respostaUsuario"
+              placeholder="Digite sua resposta..."
+              autocomplete="off">
+            <button id="enviarBtn" aria-label="Enviar mensagem">
+              <i class="fa-solid fa-arrow-up"></i>
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="js/script.js"></script>
+</body>
+</html>
