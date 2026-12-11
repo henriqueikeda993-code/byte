@@ -1,169 +1,197 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BYTE - Simulador de Entrevistas TI</title>
-  <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet"
-    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>BYTE - Assistente Virtual</title>
+
+    <link rel="stylesheet" href="./css/style.css">
+
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
+
 <body>
 
-  <div class="layout">
+    <div class="site">
 
-    <aside class="sidebar">
-      <div class="logo">
-        <i class="fa-solid fa-robot"></i>
-        <span>BYTE</span>
-      </div>
+        <!-- MENU LATERAL -->
+        <aside class="sidebar">
 
-      <nav class="menu">
-        <button class="menu-btn" id="perfilBtn">
-          <i class="fa-solid fa-user"></i>
-          <span>Perfil do usuário</span>
-        </button>
+            <h1 class="logo">B Y T E</h1>
 
-        <button class="menu-btn active" id="novoChatBtn">
-          <i class="fa-solid fa-plus"></i>
-          <span>Novo chat</span>
-        </button>
-
-        <button class="menu-btn" id="imagensBtn">
-          <i class="fa-regular fa-image"></i>
-          <span>Imagens</span>
-        </button>
-
-        <button class="menu-btn" id="historicoBtn">
-          <i class="fa-solid fa-clock-rotate-left"></i>
-          <span>Histórico</span>
-        </button>
-
-        <button class="menu-btn" id="configBtn">
-          <i class="fa-solid fa-gear"></i>
-          <span>Configurações</span>
-        </button>
-      </nav>
-
-      <div class="sidebar-footer">
-        <i class="fa-solid fa-code"></i>
-        <span>Preparação para TI</span>
-      </div>
-    </aside>
-
-    <main class="conteudo">
-
-      <header class="topbar">
-        <div class="status">
-          <span class="status-bola"></span>
-          Assistente online
-        </div>
-        <button class="entrar-btn" id="entrarBtn">Entrar</button>
-      </header>
-
-      <!-- TELA INICIAL -->
-      <section class="tela-inicial" id="telaInicial">
-        <div class="inicio-conteudo">
-          <img src="assets/robo.png" alt="Robô BYTE" class="robo-inicio">
-
-          <h1>Olá, eu sou o Byte!</h1>
-          <p>Seu assistente de preparação para entrevistas de TI.</p>
-
-          <div class="mensagem-inicial">
-            <input
-              type="text"
-              id="mensagemInicial"
-              placeholder="Como posso ajudar você hoje?"
-              autocomplete="off">
-            <button id="enviarInicial" aria-label="Enviar">
-              <i class="fa-solid fa-arrow-up"></i>
+            <button class="menu-item perfil" id="perfilBtn">
+                <i class="fa-solid fa-circle-user"></i>
+                <span>Perfil do usuário</span>
             </button>
-          </div>
 
-          <p class="texto-ajuda">Comece sua preparação para o mercado de tecnologia.</p>
-        </div>
-      </section>
+            <nav class="menu">
 
-      <!-- TELA DE CADASTRO -->
-      <section class="tela-cadastro escondido" id="telaCadastro">
-        <div class="formulario">
-          <h1>Vamos começar!</h1>
-          <p>Preencha seus dados para iniciar sua entrevista.</p>
+                <button class="menu-item" id="novoChatBtn">
+                    <i class="fa-regular fa-comment"></i>
+                    <span>Novo chat</span>
+                </button>
 
-          <form id="formCadastro">
-            <label for="nomeUsuario">Nome</label>
-            <input
-              type="text"
-              id="nomeUsuario"
-              placeholder="Digite seu nome"
-              required>
+                <button class="menu-item" id="imagensBtn">
+                    <i class="fa-regular fa-image"></i>
+                    <span>Imagens</span>
+                </button>
 
-            <label for="experiencia">Nível de experiência</label>
-            <select id="experiencia" required>
-              <option value="">Selecione sua experiência</option>
-              <option value="Iniciante">Iniciante</option>
-              <option value="Médio">Médio</option>
-              <option value="Expert">Expert</option>
-            </select>
+                <button class="menu-item" id="historicoBtn">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                    <span>Histórico</span>
+                </button>
 
-            <label for="area">Área de interesse</label>
-            <select id="area" required>
-              <option value="">Selecione uma área</option>
-              <option value="Python">Python</option>
-              <option value="Java">Java</option>
-              <option value="SQL">SQL</option>
-              <option value="Outra">Outra</option>
-            </select>
+                <button class="menu-item" id="configBtn">
+                    <i class="fa-solid fa-gear"></i>
+                    <span>Configurações</span>
+                </button>
 
-            <div id="outraAreaContainer" class="escondido">
-              <label for="outraArea">Escolha outra área</label>
-              <select id="outraArea">
-                <option value="">Selecione uma área</option>
-                <option value="Cibersegurança">Cibersegurança</option>
-                <option value="Inteligência Artificial">Inteligência Artificial</option>
-                <option value="Desenvolvimento Web">Desenvolvimento Web</option>
-                <option value="Redes de Computadores">Redes de Computadores</option>
-              </select>
-            </div>
+            </nav>
 
-            <p id="erroCadastro" class="erro"></p>
+        </aside>
 
-            <div class="botoes-formulario">
-              <button type="button" id="voltarBtn" class="botao-voltar">Voltar</button>
-              <button type="submit" id="comecarBtn" class="botao-comecar">Começar</button>
-            </div>
-          </form>
-        </div>
-      </section>
+        <!-- ÁREA PRINCIPAL -->
+        <main class="principal">
 
-      <!-- TELA DE CONVERSA -->
-      <section class="tela-chat escondido" id="telaChat">
-        <div class="chat-container">
-          <div class="chat-cabecalho">
-            <h2>Conversa com o Byte</h2>
-            <p>Seu assistente de preparação para TI</p>
-          </div>
-
-          <div class="area-mensagens" id="areaMensagens"></div>
-
-          <div class="chat-opcoes" id="chatOpcoes"></div>
-
-          <div class="chat-entrada" id="chatEntrada">
-            <input
-              type="text"
-              id="respostaUsuario"
-              placeholder="Digite sua resposta..."
-              autocomplete="off">
-            <button id="enviarBtn" aria-label="Enviar mensagem">
-              <i class="fa-solid fa-arrow-up"></i>
+            <button class="entrar-btn" id="entrarBtn">
+                Entrar
             </button>
-          </div>
-        </div>
-      </section>
 
-    </main>
-  </div>
+            <!-- TELA INICIAL -->
+            <section class="tela tela-inicial" id="telaInicial">
 
-  <script src="js/script.js"></script>
+                <div class="apresentacao">
+
+                    <!-- ROBÔ BYTE -->
+                    <div class="robo">🤖</div>
+
+                    <h2>Olá, eu sou o Byte!</h2>
+
+                    <p>Por onde começamos?</p>
+
+                </div>
+
+                <!-- CAMPO DE MENSAGEM -->
+                <div class="campo-inicial">
+
+                    <button class="icone-btn" id="anexarBtn" title="Anexar">
+                        <i class="fa-solid fa-plus"></i>
+                    </button>
+
+                    <input
+                        type="text"
+                        id="mensagemInicial"
+                        placeholder="Pergunte ao Byte..."
+                    >
+
+                    <button class="icone-btn" id="microfoneBtn" title="Microfone">
+                        <i class="fa-solid fa-microphone"></i>
+                    </button>
+
+                    <button class="enviar-btn" id="enviarInicialBtn" title="Enviar">
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+
+                </div>
+
+            </section>
+
+            <!-- CADASTRO -->
+            <section class="tela tela-cadastro escondido" id="telaCadastro">
+
+                <div class="formulario">
+
+                    <h2>Bem-vindo ao BYTE!</h2>
+
+                    <p>Preencha seus dados para começar.</p>
+
+                    <form id="cadastroForm">
+
+                        <label for="nome">Nome completo</label>
+
+                        <input type="text" id="nome"
+                            placeholder="Digite seu nome" required>
+
+                        <label for="experiencia">Nível de experiência</label>
+
+                        <select id="experiencia" required>
+                            <option value="">Selecione seu nível</option>
+                            <option value="Iniciante">Iniciante</option>
+                            <option value="Médio">Médio</option>
+                            <option value="Expert">Expert</option>
+                        </select>
+
+                        <label for="area">Área de interesse</label>
+
+                        <select id="area" required>
+                            <option value="">Selecione uma área</option>
+                            <option value="Python">Python</option>
+                            <option value="Java">Java</option>
+                            <option value="SQL">SQL</option>
+                            <option value="Outra área">Outra área</option>
+                        </select>
+
+                        <button type="submit" class="botao-principal">
+                            Começar
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </section>
+
+            <!-- CHAT -->
+            <section class="tela tela-chat escondido" id="telaChat">
+
+                <div class="chat-cabecalho">
+
+                    <div class="robo-chat">🤖</div>
+
+                    <div>
+                        <h2>Byte</h2>
+                        <span>Assistente virtual</span>
+                    </div>
+
+                </div>
+
+                <div class="area-mensagens" id="areaMensagens"></div>
+
+                <div class="campo-chat">
+
+                    <input
+                        type="text"
+                        id="respostaUsuario"
+                        placeholder="Digite sua mensagem..."
+                    >
+
+                    <button id="enviarBtn" class="enviar-btn">
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+
+                </div>
+
+            </section>
+
+            <!-- TELAS SECUNDÁRIAS -->
+            <section class="tela tela-secundaria escondido"
+                id="telaSecundaria">
+
+                <h2 id="tituloSecundario"></h2>
+
+                <p id="textoSecundario"></p>
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <script src="./js/script.js"></script>
+
 </body>
 </html>

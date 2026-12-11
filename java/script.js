@@ -1,232 +1,374 @@
 
+
+
 /* =====================================
-   1. LOCALIZAR ELEMENTOS DO HTML
+   1. LOCALIZAR ELEMENTOS
 ===================================== */
 
 const entrarBtn = document.getElementById("entrarBtn");
 
 const telaInicial = document.getElementById("telaInicial");
 const telaCadastro = document.getElementById("telaCadastro");
+const telaChat = document.getElementById("telaChat");
+const telaSecundaria = document.getElementById("telaSecundaria");
 
-const nomeUsuario = document.getElementById("nomeUsuario");
-const experiencia = document.getElementById("experiencia");
-const area = document.getElementById("area");
-
-const comecarBtn = document.getElementById("comecarBtn");
-const voltarBtn = document.getElementById("voltarBtn");
-
-const erroCadastro = document.getElementById("erroCadastro");
+const cadastroForm = document.getElementById("cadastroForm");
 
 const mensagemInicial = document.getElementById("mensagemInicial");
-const enviarInicial = document.getElementById("enviarInicial");
+const enviarInicialBtn = document.getElementById("enviarInicialBtn");
+
+const respostaUsuario = document.getElementById("respostaUsuario");
+const enviarBtn = document.getElementById("enviarBtn");
+
+const areaMensagens = document.getElementById("areaMensagens");
+
+const perfilBtn = document.getElementById("perfilBtn");
+const novoChatBtn = document.getElementById("novoChatBtn");
+const imagensBtn = document.getElementById("imagensBtn");
+const historicoBtn = document.getElementById("historicoBtn");
+const configBtn = document.getElementById("configBtn");
+
+const anexarBtn = document.getElementById("anexarBtn");
+const microfoneBtn = document.getElementById("microfoneBtn");
 
 
 /* =====================================
-   2. DADOS DO USUÁRIO
+   2. CONTROLE DAS TELAS
 ===================================== */
 
-let usuario = {
-    nome: "",
-    experiencia: "",
-    area: ""
-};
-
-
-/* =====================================
-   3. FUNÇÃO PARA TROCAR DE TELA
-===================================== */
-
-function mostrarTela(telaEscolhida) {
+function mostrarTela(tela) {
 
     telaInicial.classList.add("escondido");
     telaCadastro.classList.add("escondido");
+    telaChat.classList.add("escondido");
+    telaSecundaria.classList.add("escondido");
 
-    telaEscolhida.classList.remove("escondido");
+    tela.classList.remove("escondido");
 
+    entrarBtn.style.display =
+        tela === telaInicial || tela === telaChat
+            ? "block"
+            : "none";
 }
 
 
 /* =====================================
-   4. BOTÃO ENTRAR
+   3. BOTÃO ENTRAR E PERFIL
 ===================================== */
 
-entrarBtn.addEventListener("click", function() {
-
-    erroCadastro.textContent = "";
-
+entrarBtn.addEventListener("click", () => {
     mostrarTela(telaCadastro);
+});
 
+perfilBtn.addEventListener("click", () => {
+    mostrarTela(telaCadastro);
 });
 
 
 /* =====================================
-   5. ABRIR CADASTRO PELO MENU
+   4. CADASTRO DO USUÁRIO
 ===================================== */
 
-document.getElementById("perfilBtn")
-    .addEventListener("click", function() {
+cadastroForm.addEventListener("submit", (event) => {
 
-        mostrarTela(telaCadastro);
+    event.preventDefault();
 
-    });
+    const nome = document.getElementById("nome").value.trim();
+    const experiencia = document.getElementById("experiencia").value;
+    const area = document.getElementById("area").value;
 
-
-/* =====================================
-   6. VALIDAR CADASTRO
-===================================== */
-
-comecarBtn.addEventListener("click", function() {
-
-    const nome = nomeUsuario.value.trim();
-    const nivel = experiencia.value;
-    const tema = area.value;
-
-    // Verificar se os campos foram preenchidos
-
-    if (nome === "" || nivel === "" || tema === "") {
-
-        erroCadastro.textContent =
-            "Por favor, preencha todos os campos.";
-
+    if (!nome || !experiencia || !area) {
+        alert("Preencha todos os campos!");
         return;
-
     }
 
-    // Guardar os dados do usuário
+    const usuario = {
+        nome,
+        experiencia,
+        area
+    };
 
-    usuario.nome = nome;
-    usuario.experiencia = nivel;
-    usuario.area = tema;
+    localStorage.setItem("usuarioBYTE", JSON.stringify(usuario));
 
-    // Mostrar confirmação
+    mostrarTela(telaChat);
 
-    alert(
-        "Cadastro realizado!\n\n" +
-        "Nome: " + usuario.nome + "\n" +
-        "Experiência: " + usuario.experiencia + "\n" +
-        "Área: " + usuario.area
+    areaMensagens.innerHTML = "";
+
+    adicionarMensagem(
+        `Olá, ${nome}! Seja bem-vindo ao BYTE. Vamos começar nossa conversa?`,
+        "byte"
     );
 
-    console.log("Dados do usuário:", usuario);
-
 });
 
 
 /* =====================================
-   7. BOTÃO VOLTAR
+   5. NOVO CHAT
 ===================================== */
 
-voltarBtn.addEventListener("click", function() {
+novoChatBtn.addEventListener("click", () => {
 
-    erroCadastro.textContent = "";
+    areaMensagens.innerHTML = "";
 
     mostrarTela(telaInicial);
-
-});
-
-
-/* =====================================
-   8. CAMPO DE MENSAGEM INICIAL
-===================================== */
-
-enviarInicial.addEventListener("click", function() {
-
-    const mensagem = mensagemInicial.value.trim();
-
-    if (mensagem === "") {
-
-        return;
-
-    }
-
-    // Abre o formulário para iniciar a preparação
-
-    mostrarTela(telaCadastro);
 
     mensagemInicial.value = "";
 
 });
 
 
-mensagemInicial.addEventListener("keydown", function(event) {
+/* =====================================
+   6. ENVIAR MENSAGEM INICIAL
+===================================== */
+
+function iniciarConversa() {
+
+    const mensagem = mensagemInicial.value.trim();
+
+    if (mensagem === "") {
+        alert("Digite uma mensagem primeiro!");
+        return;
+    }
+
+    mostrarTela(telaChat);
+
+    areaMensagens.innerHTML = "";
+
+    adicionarMensagem(mensagem, "usuario");
+
+    mensagemInicial.value = "";
+
+    responderByte(mensagem);
+}
+
+enviarInicialBtn.addEventListener("click", iniciarConversa);
+
+mensagemInicial.addEventListener("keydown", (event) => {
 
     if (event.key === "Enter") {
-
-        enviarInicial.click();
-
+        iniciarConversa();
     }
 
 });
 
 
 /* =====================================
-   9. MENU LATERAL
+   7. ADICIONAR MENSAGENS
 ===================================== */
 
-const botoesMenu = document.querySelectorAll(".menu-item");
+function adicionarMensagem(texto, tipo) {
 
-botoesMenu.forEach(function(botao) {
+    const mensagem = document.createElement("div");
 
-    botao.addEventListener("click", function() {
+    mensagem.classList.add("mensagem");
 
-        botoesMenu.forEach(function(item) {
+    if (tipo === "usuario") {
+        mensagem.classList.add("usuario-mensagem");
+    } else {
+        mensagem.classList.add("byte-mensagem");
+    }
 
-            item.classList.remove("active");
+    mensagem.textContent = texto;
 
-        });
+    areaMensagens.appendChild(mensagem);
 
-        botao.classList.add("active");
+    areaMensagens.scrollTop = areaMensagens.scrollHeight;
 
-    });
+}
+
+
+/* =====================================
+   8. ENVIAR MENSAGEM NO CHAT
+===================================== */
+
+function enviarMensagem() {
+
+    const mensagem = respostaUsuario.value.trim();
+
+    if (mensagem === "") {
+        return;
+    }
+
+    adicionarMensagem(mensagem, "usuario");
+
+    respostaUsuario.value = "";
+
+    responderByte(mensagem);
+
+}
+
+enviarBtn.addEventListener("click", enviarMensagem);
+
+respostaUsuario.addEventListener("keydown", (event) => {
+
+    if (event.key === "Enter") {
+        enviarMensagem();
+    }
 
 });
 
 
 /* =====================================
-   10. NOVO CHAT
+   9. RESPOSTAS AUTOMÁTICAS DO BYTE
 ===================================== */
 
-document.getElementById("novoChatBtn")
-    .addEventListener("click", function() {
+function responderByte(mensagem) {
 
-        mostrarTela(telaInicial);
+    const texto = mensagem.toLowerCase();
 
-        mensagemInicial.value = "";
+    let resposta;
 
-    });
+    if (texto.includes("olá") || texto.includes("oi")) {
+
+        resposta = "Olá! Como posso ajudar você hoje?";
+
+    } else if (texto.includes("python")) {
+
+        resposta = "Python é uma linguagem de programação muito utilizada. Você gostaria de aprender seus fundamentos?";
+
+    } else if (texto.includes("java")) {
+
+        resposta = "Java é uma linguagem de programação orientada a objetos. Podemos estudar seus principais conceitos!";
+
+    } else if (texto.includes("sql") || texto.includes("banco de dados")) {
+
+        resposta = "SQL é utilizada para consultar e manipular bancos de dados. Podemos começar pelos comandos básicos!";
+
+    } else if (texto.includes("entrevista")) {
+
+        resposta = "Posso ajudar você a se preparar para entrevistas de emprego na área de Tecnologia da Informação!";
+
+    } else {
+
+        resposta = "Entendi! Sou o BYTE, seu assistente virtual. Podemos conversar sobre programação e tecnologia.";
+
+    }
+
+    setTimeout(() => {
+        adicionarMensagem(resposta, "byte");
+    }, 500);
+
+}
 
 
 /* =====================================
-   11. OUTRAS ÁREAS DO MENU
+   10. IMAGENS
 ===================================== */
 
-document.getElementById("imagensBtn")
-    .addEventListener("click", function() {
+imagensBtn.addEventListener("click", () => {
 
-        alert("A galeria de imagens será desenvolvida em outra etapa.");
+    document.getElementById("tituloSecundario").textContent = "Imagens";
 
-    });
+    document.getElementById("textoSecundario").textContent =
+        "Área de imagens do BYTE.";
 
+    mostrarTela(telaSecundaria);
 
-document.getElementById("historicoBtn")
-    .addEventListener("click", function() {
-
-        alert("O histórico será desenvolvido na etapa 7.");
-
-    });
-
-
-document.getElementById("configBtn")
-    .addEventListener("click", function() {
-
-        alert("As configurações serão desenvolvidas futuramente.");
-
-    });
+});
 
 
 /* =====================================
-   12. TESTE DE CONEXÃO
+   11. HISTÓRICO
 ===================================== */
 
-console.log("BYTE iniciado com sucesso!");
-console.log("HTML, CSS e JavaScript conectados!");
+historicoBtn.addEventListener("click", () => {
+
+    document.getElementById("tituloSecundario").textContent = "Histórico";
+
+    document.getElementById("textoSecundario").textContent =
+        "Suas conversas anteriores poderão ser organizadas aqui.";
+
+    mostrarTela(telaSecundaria);
+
+});
+
+
+/* =====================================
+   12. CONFIGURAÇÕES
+===================================== */
+
+configBtn.addEventListener("click", () => {
+
+    document.getElementById("tituloSecundario").textContent = "Configurações";
+
+    document.getElementById("textoSecundario").textContent =
+        "Área de configurações do BYTE.";
+
+    mostrarTela(telaSecundaria);
+
+});
+
+
+/* =====================================
+   13. ANEXAR ARQUIVO
+===================================== */
+
+anexarBtn.addEventListener("click", () => {
+
+    const seletorArquivo = document.createElement("input");
+
+    seletorArquivo.type = "file";
+    seletorArquivo.accept = "image/*,.pdf,.doc,.docx";
+
+    seletorArquivo.addEventListener("change", () => {
+
+        if (seletorArquivo.files.length > 0) {
+
+            alert(
+                "Arquivo selecionado: " +
+                seletorArquivo.files[0].name
+            );
+
+        }
+
+    });
+
+    seletorArquivo.click();
+
+});
+
+
+/* =====================================
+   14. MICROFONE
+===================================== */
+
+microfoneBtn.addEventListener("click", () => {
+
+    const Reconhecimento =
+        window.SpeechRecognition ||
+        window.webkitSpeechRecognition;
+
+    if (!Reconhecimento) {
+
+        alert("Seu navegador não oferece suporte ao reconhecimento de voz.");
+
+        return;
+    }
+
+    const reconhecimento = new Reconhecimento();
+
+    reconhecimento.lang = "pt-BR";
+
+    reconhecimento.start();
+
+    reconhecimento.onresult = (event) => {
+
+        mensagemInicial.value =
+            event.results[0][0].transcript;
+
+    };
+
+    reconhecimento.onerror = () => {
+
+        alert("Não foi possível reconhecer sua voz. Tente novamente.");
+
+    };
+
+});
+
+
+/* =====================================
+   15. INICIAR O BYTE
+===================================== */
+
+mostrarTela(telaInicial);
