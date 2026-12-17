@@ -1,235 +1,1107 @@
 
 
-
 /* =====================================
-   1. LOCALIZAR ELEMENTOS DO HTML
+   1. INICIALIZAÇÃO DO BYTE
 ===================================== */
 
-const entrarBtn = document.getElementById("entrarBtn");
+function iniciarByte() {
 
-const telaInicial = document.getElementById("telaInicial");
-const telaCadastro = document.getElementById("telaCadastro");
+    const obterElemento = id => document.getElementById(id);
 
-const nomeUsuario = document.getElementById("nomeUsuario");
-const experiencia = document.getElementById("experiencia");
-const area = document.getElementById("area");
+    /* ELEMENTOS DO HTML */
 
-const comecarBtn = document.getElementById("comecarBtn");
-const voltarBtn = document.getElementById("voltarBtn");
+    const telaInicial = obterElemento("telaInicial");
+    const telaChat = obterElemento("telaChat");
+    const telaPerfil = obterElemento("telaPerfil");
+    const telaHistorico = obterElemento("telaHistorico");
+    const telaConfig = obterElemento("telaConfig");
 
-const erroCadastro = document.getElementById("erroCadastro");
+    const entrarBtn = obterElemento("entrarBtn");
+    const perfilBtn = obterElemento("perfilBtn");
+    const novoChatBtn = obterElemento("novoChatBtn");
+    const historicoBtn = obterElemento("historicoBtn");
+    const configBtn = obterElemento("configBtn");
 
-const mensagemInicial = document.getElementById("mensagemInicial");
-const enviarInicial = document.getElementById("enviarInicial");
+    const mensagemInicial = obterElemento("mensagemInicial");
+    const enviarInicial = obterElemento("enviarInicial");
+
+    const areaMensagens = obterElemento("areaMensagens");
+    const respostaUsuario = obterElemento("respostaUsuario");
+    const enviarBtn = obterElemento("enviarBtn");
+
+    const perfilNome = obterElemento("perfilNome");
+    const perfilExperiencia = obterElemento("perfilExperiencia");
+    const perfilArea = obterElemento("perfilArea");
+    const totalMensagens = obterElemento("totalMensagens");
+
+    const salvarPerfilBtn = obterElemento("salvarPerfilBtn");
+    const voltarPerfilBtn = obterElemento("voltarPerfilBtn");
+
+    const listaHistorico = obterElemento("listaHistorico");
+    const voltarHistoricoBtn = obterElemento("voltarHistoricoBtn");
+
+    const apiKeyInput = obterElemento("apiKey");
+    const endpointInput = obterElemento("endpoint");
+    const deploymentInput = obterElemento("deploymentName");
+    const conectarBtn = obterElemento("conectarBtn");
+    const statusConexao = obterElemento("statusConexao");
+    const voltarConfigBtn = obterElemento("voltarConfigBtn");
+
+    /* CONFERIR SE O HTML FOI CARREGADO */
+
+    const elementosObrigatorios = {
+        telaInicial,
+        telaChat,
+        telaPerfil,
+        telaHistorico,
+        telaConfig,
+        entrarBtn,
+        perfilBtn,
+        novoChatBtn,
+        historicoBtn,
+        configBtn,
+        mensagemInicial,
+        enviarInicial,
+        areaMensagens,
+        respostaUsuario,
+        enviarBtn,
+        perfilNome,
+        perfilExperiencia,
+        perfilArea,
+        totalMensagens,
+        salvarPerfilBtn,
+        voltarPerfilBtn,
+        listaHistorico,
+        voltarHistoricoBtn,
+        apiKeyInput,
+        endpointInput,
+        deploymentInput,
+        conectarBtn,
+        statusConexao,
+        voltarConfigBtn
+    };
+
+    const elementosAusentes = Object.entries(elementosObrigatorios)
+        .filter(([nome, elemento]) => !elemento)
+        .map(([nome]) => nome);
+
+    if (elementosAusentes.length > 0) {
+        console.error(
+            "BYTE: elementos não encontrados no HTML:",
+            elementosAusentes
+        );
+
+        alert(
+            "Não foi possível iniciar o BYTE. Verifique o HTML e os IDs dos elementos."
+        );
+
+        return;
+    }
 
 
-/* =====================================
-   2. DADOS DO USUÁRIO
-===================================== */
+    /* =====================================
+       2. ARMAZENAMENTO
+    ===================================== */
 
-let usuario = {
-    nome: "",
-    experiencia: "",
-    area: ""
-};
+    const CHAVE_USUARIO = "byte_usuario";
+    const CHAVE_CONVERSAS = "byte_conversas";
+    const CHAVE_CONFIG = "byte_config";
+    const CHAVE_CONTADOR = "byte_total_mensagens";
+
+    function lerArmazenamento(chave, valorPadrao) {
+        try {
+            const dados = localStorage.getItem(chave);
+
+            return dados ? JSON.parse(dados) : valorPadrao;
+
+        } catch (erro) {
+            console.error("Erro ao ler armazenamento:", erro);
+            return valorPadrao;
+        }
+    }
+
+    function salvarArmazenamento(chave, dados) {
+        try {
+            localStorage.setItem(chave, JSON.stringify(dados));
+
+        } catch (erro) {
+            console.error("Erro ao salvar armazenamento:", erro);
+        }
+    }
 
 
-/* =====================================
-   3. FUNÇÃO PARA TROCAR DE TELA
-===================================== */
+    /* =====================================
+       3. DADOS DO USUÁRIO E CONFIGURAÇÕES
+    ===================================== */
 
-function mostrarTela(telaEscolhida) {
+    let usuario = lerArmazenamento(CHAVE_USUARIO, {
+        nome: "",
+        experiencia: "",
+        area: ""
+    });
 
-    telaInicial.classList.add("escondido");
-    telaCadastro.classList.add("escondido");
+    let conversas = lerArmazenamento(CHAVE_CONVERSAS, []);
 
-    telaEscolhida.classList.remove("escondido");
+    let configuracao = lerArmazenamento(CHAVE_CONFIG, {
+        apiKey,
+        endpoint,
+        deployment
+    });
 
+    if (!Array.isArray(conversas)) {
+        conversas = [];
+    }
+
+    let totalDeMensagens = Number(
+        lerArmazenamento(CHAVE_CONTADOR, 0)
+    ) || 0;
+
+    let conversaAtual = null;
+    let aguardandoResposta = false;
+
+
+    /* =====================================
+       4. CRIAR CONVERSA
+    ===================================== */
+
+    function criarConversa() {
+        return {
+            id: String(Date.now()) +
+                Math.random().toString(16).slice(2),
+
+            titulo: "Nova conversa",
+
+            data: new Date().toISOString(),
+
+            mensagens: []
+        };
+    }
+
+    conversaAtual = criarConversa();
+
+
+    /* =====================================
+       5. SALVAR CONVERSA
+    ===================================== */
+
+    function salvarConversaAtual() {
+
+        if (
+            !conversaAtual ||
+            conversaAtual.mensagens.length === 0
+        ) {
+            return;
+        }
+
+        const indice = conversas.findIndex(
+            conversa => conversa.id === conversaAtual.id
+        );
+
+        if (indice >= 0) {
+            conversas[indice] = conversaAtual;
+
+        } else {
+            conversas.unshift(conversaAtual);
+        }
+
+        salvarArmazenamento(CHAVE_CONVERSAS, conversas);
+    }
+
+
+    /* =====================================
+       6. TROCAR DE TELA
+    ===================================== */
+
+    const todasTelas = [
+        telaInicial,
+        telaChat,
+        telaPerfil,
+        telaHistorico,
+        telaConfig
+    ];
+
+    function mostrarTela(telaEscolhida) {
+
+        if (!telaEscolhida) {
+            console.error("BYTE: tela não encontrada.");
+            return;
+        }
+
+        todasTelas.forEach(tela => {
+            tela.classList.add("escondido");
+        });
+
+        telaEscolhida.classList.remove("escondido");
+    }
+
+    function atualizarMenu(botaoSelecionado) {
+
+        document.querySelectorAll(".menu-btn").forEach(botao => {
+            botao.classList.remove("active");
+        });
+
+        if (botaoSelecionado) {
+            botaoSelecionado.classList.add("active");
+        }
+    }
+
+
+    /* =====================================
+       7. EXIBIR MENSAGENS
+    ===================================== */
+
+    function adicionarMensagemNaTela(texto, tipo) {
+
+        const mensagem = document.createElement("div");
+
+        mensagem.classList.add("mensagem", tipo);
+        mensagem.textContent = texto;
+
+        areaMensagens.appendChild(mensagem);
+
+        areaMensagens.scrollTop = areaMensagens.scrollHeight;
+    }
+
+    function mostrarDigitando() {
+
+        removerDigitando();
+
+        const digitando = document.createElement("div");
+
+        digitando.classList.add("mensagem", "byte");
+        digitando.id = "byteDigitando";
+        digitando.textContent = "BYTE está pensando...";
+
+        areaMensagens.appendChild(digitando);
+
+        areaMensagens.scrollTop = areaMensagens.scrollHeight;
+    }
+
+    function removerDigitando() {
+
+        const digitando = document.getElementById("byteDigitando");
+
+        if (digitando) {
+            digitando.remove();
+        }
+    }
+
+    function atualizarTelaConversa() {
+
+        areaMensagens.innerHTML = "";
+
+        conversaAtual.mensagens.forEach(mensagem => {
+
+            adicionarMensagemNaTela(
+                mensagem.content,
+                mensagem.role === "user" ? "usuario" : "byte"
+            );
+
+        });
+    }
+
+
+    /* =====================================
+       8. INSTRUÇÕES DO BYTE
+    ===================================== */
+
+    function criarInstrucaoByte() {
+
+        return `
+Você é o BYTE, um assistente virtual especializado exclusivamente
+em programação, desenvolvimento de software e tecnologia da informação.
+
+SEU OBJETIVO:
+Ajudar o usuário a aprender programação, entender códigos,
+resolver problemas técnicos, estudar e se preparar para entrevistas de TI.
+
+ASSUNTOS PERMITIDOS:
+- Python
+- Java
+- JavaScript
+- HTML e CSS
+- SQL e bancos de dados
+- Desenvolvimento Front-end e Back-end
+- Inteligência Artificial
+- Cibersegurança
+- Redes de computadores
+- Sistemas operacionais
+- Git e GitHub
+- Lógica de programação
+- Engenharia de software
+- Entrevistas e carreiras na área de TI
+
+ASSUNTOS FORA DO ESCOPO:
+Se o usuário perguntar sobre assuntos que não sejam relacionados
+à programação ou tecnologia, explique educadamente que você é
+especializado nesses assuntos e convide-o a fazer uma pergunta
+sobre tecnologia.
+
+CONVERSA NATURAL:
+- Converse de maneira natural.
+- Não obrigue o usuário a preencher formulários.
+- Não faça várias perguntas de cadastro de uma só vez.
+- Não repita perguntas que o usuário já respondeu.
+- Adapte suas explicações ao nível de conhecimento informado.
+- Se o usuário fizer uma pergunta direta, responda primeiro.
+- Não transforme toda conversa em uma entrevista.
+
+ENSINO:
+- Explique conceitos de forma clara.
+- Use exemplos de código quando forem úteis.
+- Explique o que cada parte do código faz.
+- Ajude a encontrar e corrigir erros.
+- Crie exercícios quando o usuário solicitar.
+- Pode simular entrevistas de TI quando solicitado.
+- Não invente resultados de execução de códigos.
+
+ESTILO:
+- Responda em português brasileiro.
+- Seja educado, paciente e objetivo.
+- Organize respostas longas em tópicos.
+- Não invente informações.
+
+PERFIL DO USUÁRIO:
+Nome: ${usuario.nome || "Ainda não informado"}.
+Experiência: ${usuario.experiencia || "Ainda não informada"}.
+Área: ${usuario.area || "Ainda não informada"}.
+
+Use essas informações como contexto.
+`;
+    }
+
+
+    /* =====================================
+       9. IDENTIFICAR INFORMAÇÕES DO PERFIL
+    ===================================== */
+
+    function atualizarPerfilPelaMensagem(texto) {
+
+        const mensagem = texto.trim();
+
+        const nomeEncontrado = mensagem.match(
+            /(?:meu nome é|me chamo|pode me chamar de)\s+([a-záàâãéèêíïóôõöúçñ ]{2,40})/i
+        );
+
+        if (nomeEncontrado) {
+
+            usuario.nome = nomeEncontrado[1]
+                .trim()
+                .split(/\s+/)
+                .map(palavra =>
+                    palavra.charAt(0).toUpperCase() +
+                    palavra.slice(1).toLowerCase()
+                )
+                .join(" ");
+        }
+
+        const textoMinusculo = mensagem.toLowerCase();
+
+        if (
+            textoMinusculo.includes("sou iniciante") ||
+            textoMinusculo.includes("estou começando") ||
+            textoMinusculo.includes("começando agora")
+        ) {
+            usuario.experiencia = "Iniciante";
+
+        } else if (
+            textoMinusculo.includes("nível médio") ||
+            textoMinusculo.includes("sou intermediário") ||
+            textoMinusculo.includes("experiência intermediária")
+        ) {
+            usuario.experiencia = "Médio";
+
+        } else if (
+            textoMinusculo.includes("sou expert") ||
+            textoMinusculo.includes("sou avançado") ||
+            textoMinusculo.includes("nível avançado")
+        ) {
+            usuario.experiencia = "Expert";
+        }
+
+        const areas = [
+            "Python",
+            "Java",
+            "JavaScript",
+            "HTML",
+            "CSS",
+            "SQL",
+            "Cibersegurança",
+            "Inteligência Artificial",
+            "Redes de Computadores"
+        ];
+
+        const areaEncontrada = areas.find(area =>
+            textoMinusculo.includes(area.toLowerCase())
+        );
+
+        if (areaEncontrada) {
+            usuario.area = areaEncontrada;
+        }
+
+        salvarArmazenamento(CHAVE_USUARIO, usuario);
+    }
+
+
+    /* =====================================
+       10. TÍTULO DA CONVERSA
+    ===================================== */
+
+    function atualizarTituloConversa(texto) {
+
+        if (conversaAtual.titulo === "Nova conversa") {
+
+            conversaAtual.titulo = texto.length > 38
+                ? texto.substring(0, 38) + "..."
+                : texto;
+        }
+    }
+
+
+    /* =====================================
+       11. MICROSOFT FOUNDRY
+    ===================================== */
+
+    function obterUrlRespostas(endpointInformado = configuracao.endpoint) {
+
+        let endpoint = endpointInformado.trim();
+
+        endpoint = endpoint.replace(/\/+$/, "");
+
+        if (endpoint.endsWith("/openai/v1/responses")) {
+            return endpoint;
+        }
+
+        if (endpoint.endsWith("/openai/v1")) {
+            return endpoint + "/responses";
+        }
+
+        return endpoint + "/openai/v1/responses";
+    }
+
+    function configuracaoCompleta(config = configuracao) {
+
+        return Boolean(
+            config.apiKey &&
+            config.endpoint &&
+            config.deployment
+        );
+    }
+
+    async function requisitarMicrosoftFoundry(input, config) {
+
+        if (!configuracaoCompleta(config)) {
+            throw new Error(
+                "Configure a chave da API, o endpoint e o deployment."
+            );
+        }
+
+        const resposta = await fetch(
+            obterUrlRespostas(config.endpoint),
+            {
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json",
+                    "api-key": config.apiKey
+                },
+
+                body: JSON.stringify({
+                    model: config.deployment,
+                    input: input
+                })
+            }
+        );
+
+        let dados = {};
+
+        try {
+            dados = await resposta.json();
+
+        } catch (erro) {
+            dados = {};
+        }
+
+        if (!resposta.ok) {
+
+            const mensagemErro =
+                dados.error?.message ||
+                dados.message ||
+                "Erro HTTP " + resposta.status;
+
+            throw new Error(mensagemErro);
+        }
+
+        return dados;
+    }
+
+    function extrairTextoResposta(dados) {
+
+        if (
+            typeof dados.output_text === "string" &&
+            dados.output_text.trim()
+        ) {
+            return dados.output_text.trim();
+        }
+
+        let texto = "";
+
+        if (Array.isArray(dados.output)) {
+
+            dados.output.forEach(item => {
+
+                if (Array.isArray(item.content)) {
+
+                    item.content.forEach(conteudo => {
+
+                        if (
+                            (
+                                conteudo.type === "output_text" ||
+                                conteudo.type === "text"
+                            ) &&
+                            conteudo.text
+                        ) {
+                            texto += conteudo.text;
+                        }
+
+                    });
+                }
+
+            });
+        }
+
+        return texto.trim();
+    }
+
+    async function consultarMicrosoftFoundry() {
+
+        if (!configuracaoCompleta()) {
+
+            throw new Error(
+                "Antes de conversar, configure a chave da API, o endpoint e o deployment nas Configurações."
+            );
+        }
+
+        const mensagensParaEnviar = [
+
+            {
+                role: "system",
+                content: criarInstrucaoByte()
+            },
+
+            ...conversaAtual.mensagens.map(mensagem => ({
+                role: mensagem.role,
+                content: mensagem.content
+            }))
+
+        ];
+
+        const dados = await requisitarMicrosoftFoundry(
+            mensagensParaEnviar,
+            configuracao
+        );
+
+        const textoResposta = extrairTextoResposta(dados);
+
+        if (!textoResposta) {
+            throw new Error("O BYTE recebeu uma resposta vazia da IA.");
+        }
+
+        return textoResposta;
+    }
+
+
+    /* =====================================
+       12. ENVIAR MENSAGEM
+    ===================================== */
+
+    async function enviarMensagem(texto) {
+
+        texto = texto.trim();
+
+        if (!texto || aguardandoResposta) {
+            return;
+        }
+
+        mostrarTela(telaChat);
+        atualizarMenu(novoChatBtn);
+
+        if (!conversaAtual) {
+            conversaAtual = criarConversa();
+        }
+
+        adicionarMensagemNaTela(texto, "usuario");
+
+        conversaAtual.mensagens.push({
+            role: "user",
+            content: texto
+        });
+
+        atualizarTituloConversa(texto);
+        atualizarPerfilPelaMensagem(texto);
+
+        totalDeMensagens++;
+
+        salvarArmazenamento(
+            CHAVE_CONTADOR,
+            totalDeMensagens
+        );
+
+        salvarConversaAtual();
+
+        respostaUsuario.value = "";
+        mensagemInicial.value = "";
+
+        aguardandoResposta = true;
+
+        enviarBtn.disabled = true;
+        enviarInicial.disabled = true;
+
+        mostrarDigitando();
+
+        try {
+
+            const resposta = await consultarMicrosoftFoundry();
+
+            removerDigitando();
+
+            adicionarMensagemNaTela(resposta, "byte");
+
+            conversaAtual.mensagens.push({
+                role: "assistant",
+                content: resposta
+            });
+
+            salvarConversaAtual();
+
+        } catch (erro) {
+
+            removerDigitando();
+
+            let mensagemErro = erro.message;
+
+            if (erro instanceof TypeError) {
+                mensagemErro =
+                    "Falha de comunicação com o servidor. " +
+                    "Verifique o endpoint, a conexão e as permissões de CORS.";
+            }
+
+            adicionarMensagemNaTela(
+                "Não consegui responder agora.\n\n" +
+                mensagemErro +
+                "\n\nVerifique os dados do Microsoft Foundry nas Configurações.",
+                "byte"
+            );
+
+            console.error("Erro do BYTE:", erro);
+
+        } finally {
+
+            aguardandoResposta = false;
+
+            enviarBtn.disabled = false;
+            enviarInicial.disabled = false;
+
+            respostaUsuario.focus();
+        }
+    }
+
+
+    /* =====================================
+       13. INICIAR CONVERSA
+    ===================================== */
+
+    function abrirConversaInicial() {
+
+        if (!conversaAtual) {
+            conversaAtual = criarConversa();
+        }
+
+        mostrarTela(telaChat);
+        atualizarMenu(novoChatBtn);
+
+        atualizarTelaConversa();
+
+        if (conversaAtual.mensagens.length === 0) {
+
+            adicionarMensagemNaTela(
+                "Olá! Eu sou o BYTE. 🤖\n\n" +
+                "Estou aqui para ajudar você com programação e tecnologia. " +
+                "O que você gostaria de aprender ou resolver hoje?",
+                "byte"
+            );
+        }
+    }
+
+
+    /* =====================================
+       14. NOVO CHAT
+    ===================================== */
+
+    function iniciarNovoChat() {
+
+        salvarConversaAtual();
+
+        conversaAtual = criarConversa();
+
+        areaMensagens.innerHTML = "";
+
+        respostaUsuario.value = "";
+        mensagemInicial.value = "";
+
+        mostrarTela(telaInicial);
+        atualizarMenu(novoChatBtn);
+    }
+
+    novoChatBtn.addEventListener("click", iniciarNovoChat);
+
+
+    /* =====================================
+       15. ENVIAR PELA TELA INICIAL
+    ===================================== */
+
+    enviarInicial.addEventListener("click", () => {
+
+        const texto = mensagemInicial.value.trim();
+
+        if (texto) {
+            enviarMensagem(texto);
+        }
+    });
+
+    mensagemInicial.addEventListener("keydown", event => {
+
+        if (event.key === "Enter") {
+            event.preventDefault();
+            enviarInicial.click();
+        }
+    });
+
+
+    /* =====================================
+       16. ENVIAR PELO CHAT
+    ===================================== */
+
+    enviarBtn.addEventListener("click", () => {
+
+        enviarMensagem(respostaUsuario.value);
+    });
+
+    respostaUsuario.addEventListener("keydown", event => {
+
+        if (event.key === "Enter") {
+            event.preventDefault();
+            enviarBtn.click();
+        }
+    });
+
+
+    /* =====================================
+       17. BOTÃO ENTRAR
+    ===================================== */
+
+    entrarBtn.addEventListener("click", () => {
+
+        abrirConversaInicial();
+    });
+
+
+    /* =====================================
+       18. PERFIL DO USUÁRIO
+    ===================================== */
+
+    function abrirPerfil() {
+
+        perfilNome.value = usuario.nome || "";
+        perfilExperiencia.value = usuario.experiencia || "";
+        perfilArea.value = usuario.area || "";
+
+        totalMensagens.textContent =
+            "Mensagens enviadas: " + totalDeMensagens;
+
+        mostrarTela(telaPerfil);
+        atualizarMenu(perfilBtn);
+    }
+
+    perfilBtn.addEventListener("click", abrirPerfil);
+
+    salvarPerfilBtn.addEventListener("click", () => {
+
+        usuario.nome = perfilNome.value.trim();
+
+        usuario.experiencia = perfilExperiencia.value;
+
+        usuario.area = perfilArea.value.trim();
+
+        salvarArmazenamento(CHAVE_USUARIO, usuario);
+
+        alert("Perfil atualizado com sucesso!");
+
+        mostrarTela(telaInicial);
+        atualizarMenu(novoChatBtn);
+    });
+
+    voltarPerfilBtn.addEventListener("click", () => {
+
+        mostrarTela(telaInicial);
+        atualizarMenu(novoChatBtn);
+    });
+
+
+    /* =====================================
+       19. HISTÓRICO DE CONVERSAS
+    ===================================== */
+
+    function abrirHistorico() {
+
+        salvarConversaAtual();
+
+        listaHistorico.innerHTML = "";
+
+        if (conversas.length === 0) {
+
+            listaHistorico.textContent =
+                "Nenhuma conversa salva ainda.";
+
+        } else {
+
+            conversas.forEach(conversa => {
+
+                const item = document.createElement("div");
+                item.className = "item-historico";
+
+                const botaoAbrir = document.createElement("button");
+
+                botaoAbrir.textContent =
+                    conversa.titulo || "Conversa sem título";
+
+                botaoAbrir.addEventListener("click", () => {
+
+                    conversaAtual = conversa;
+
+                    atualizarTelaConversa();
+
+                    mostrarTela(telaChat);
+                    atualizarMenu(novoChatBtn);
+                });
+
+                const botaoExcluir = document.createElement("button");
+
+                botaoExcluir.className = "excluir-historico";
+                botaoExcluir.textContent = "Excluir";
+
+                botaoExcluir.addEventListener("click", () => {
+
+                    const confirmar = confirm(
+                        "Deseja excluir esta conversa?"
+                    );
+
+                    if (!confirmar) {
+                        return;
+                    }
+
+                    conversas = conversas.filter(
+                        item => item.id !== conversa.id
+                    );
+
+                    salvarArmazenamento(
+                        CHAVE_CONVERSAS,
+                        conversas
+                    );
+
+                    if (
+                        conversaAtual &&
+                        conversaAtual.id === conversa.id
+                    ) {
+                        conversaAtual = criarConversa();
+                    }
+
+                    abrirHistorico();
+                });
+
+                item.appendChild(botaoAbrir);
+                item.appendChild(botaoExcluir);
+
+                listaHistorico.appendChild(item);
+            });
+        }
+
+        mostrarTela(telaHistorico);
+        atualizarMenu(historicoBtn);
+    }
+
+    historicoBtn.addEventListener("click", abrirHistorico);
+
+    voltarHistoricoBtn.addEventListener("click", () => {
+
+        mostrarTela(telaInicial);
+        atualizarMenu(novoChatBtn);
+    });
+
+
+    /* =====================================
+       20. CONFIGURAÇÕES
+    ===================================== */
+
+    function abrirConfiguracoes() {
+
+        apiKeyInput.value = configuracao.apiKey || "";
+
+        endpointInput.value = configuracao.endpoint || "";
+
+        deploymentInput.value = configuracao.deployment || "";
+
+        statusConexao.textContent = configuracaoCompleta()
+            ? "Dados de conexão salvos neste navegador."
+            : "Configure os dados para conectar.";
+
+        mostrarTela(telaConfig);
+
+        atualizarMenu(configBtn);
+
+        console.log("BYTE: tela de configurações aberta.");
+    }
+
+    configBtn.addEventListener("click", abrirConfiguracoes);
+
+
+    /* BOTÃO CONECTAR */
+
+    conectarBtn.addEventListener("click", async () => {
+
+        const apiKey = apiKeyInput.value.trim();
+
+        const endpoint = endpointInput.value.trim();
+
+        const deployment = deploymentInput.value.trim();
+
+        if (!apiKey || !endpoint || !deployment) {
+
+            statusConexao.textContent =
+                "Preencha a chave da API, o endpoint e o deployment.";
+
+            return;
+        }
+
+        if (!endpoint.startsWith("https://")) {
+
+            statusConexao.textContent =
+                "O endpoint precisa começar com https://";
+
+            return;
+        }
+
+        const novaConfiguracao = {
+            apiKey: apiKey,
+            endpoint: endpoint,
+            deployment: deployment
+        };
+
+        statusConexao.textContent =
+            "Testando conexão com Microsoft Foundry...";
+
+        conectarBtn.disabled = true;
+
+        try {
+
+            const dados = await requisitarMicrosoftFoundry(
+                "Responda apenas: BYTE conectado!",
+                novaConfiguracao
+            );
+
+            const textoResposta = extrairTextoResposta(dados);
+
+            if (!textoResposta) {
+                throw new Error(
+                    "O servidor respondeu, mas não retornou texto."
+                );
+            }
+
+            configuracao = novaConfiguracao;
+
+            salvarArmazenamento(CHAVE_CONFIG, configuracao);
+
+            statusConexao.textContent =
+                "Conectado com sucesso ao Microsoft Foundry!";
+
+            alert("BYTE conectado com sucesso! 🤖");
+
+            console.log("BYTE: conexão com Microsoft Foundry realizada.");
+
+        } catch (erro) {
+
+            let mensagemErro = erro.message;
+
+            if (erro instanceof TypeError) {
+                mensagemErro =
+                    "Falha de rede ou CORS. Verifique o endpoint e as permissões de acesso do navegador.";
+            }
+
+            statusConexao.textContent =
+                "Erro na conexão: " + mensagemErro;
+
+            console.error("Erro Microsoft Foundry:", erro);
+
+        } finally {
+
+            conectarBtn.disabled = false;
+        }
+    });
+
+
+    /* BOTÃO VOLTAR DAS CONFIGURAÇÕES */
+
+    voltarConfigBtn.addEventListener("click", () => {
+
+        mostrarTela(telaInicial);
+
+        atualizarMenu(novoChatBtn);
+    });
+
+
+    /* =====================================
+       21. INICIAR O PROJETO
+    ===================================== */
+
+    mostrarTela(telaInicial);
+
+    atualizarMenu(novoChatBtn);
+
+    console.log("BYTE iniciado com sucesso!");
+
+    console.log("Perfil carregado.");
+
+    console.log("Conversas carregadas:", conversas.length);
+
+    if (configuracaoCompleta()) {
+
+        console.log(
+            "Configuração do Microsoft Foundry encontrada."
+        );
+
+    } else {
+
+        console.log(
+            "Configure o Microsoft Foundry para conversar com a IA."
+        );
+    }
 }
 
 
 /* =====================================
-   4. BOTÃO ENTRAR
+   22. GARANTIR CARREGAMENTO DO HTML
 ===================================== */
 
-entrarBtn.addEventListener("click", function() {
+if (document.readyState === "loading") {
 
-    erroCadastro.textContent = "";
-
-    mostrarTela(telaCadastro);
-
-});
-
-
-/* =====================================
-   5. ABRIR CADASTRO PELO MENU
-===================================== */
-
-document.getElementById("perfilBtn")
-    .addEventListener("click", function() {
-
-        mostrarTela(telaCadastro);
-
-    });
-
-
-/* =====================================
-   6. VALIDAR CADASTRO
-===================================== */
-
-comecarBtn.addEventListener("click", function() {
-
-    const nome = nomeUsuario.value.trim();
-    const nivel = experiencia.value;
-    const tema = area.value;
-
-    // Verificar se os campos foram preenchidos
-
-    if (nome === "" || nivel === "" || tema === "") {
-
-        erroCadastro.textContent =
-            "Por favor, preencha todos os campos.";
-
-        return;
-
-    }
-
-    // Guardar os dados do usuário
-
-    usuario.nome = nome;
-    usuario.experiencia = nivel;
-    usuario.area = tema;
-
-    // Mostrar confirmação
-
-    alert(
-        "Cadastro realizado!\n\n" +
-        "Nome: " + usuario.nome + "\n" +
-        "Experiência: " + usuario.experiencia + "\n" +
-        "Área: " + usuario.area
+    document.addEventListener(
+        "DOMContentLoaded",
+        iniciarByte,
+        { once: true }
     );
 
-    console.log("Dados do usuário:", usuario);
+} else {
 
-});
-
-
-/* =====================================
-   7. BOTÃO VOLTAR
-===================================== */
-
-voltarBtn.addEventListener("click", function() {
-
-    erroCadastro.textContent = "";
-
-    mostrarTela(telaInicial);
-
-});
-
-
-/* =====================================
-   8. CAMPO DE MENSAGEM INICIAL
-===================================== */
-
-enviarInicial.addEventListener("click", function() {
-
-    const mensagem = mensagemInicial.value.trim();
-
-    if (mensagem === "") {
-
-        return;
-
-    }
-
-    // Abre o formulário para iniciar a preparação
-
-    mostrarTela(telaCadastro);
-
-    mensagemInicial.value = "";
-
-});
-
-
-mensagemInicial.addEventListener("keydown", function(event) {
-
-    if (event.key === "Enter") {
-
-        enviarInicial.click();
-
-    }
-
-});
-
-
-/* =====================================
-   9. MENU LATERAL
-===================================== */
-
-const botoesMenu = document.querySelectorAll(".menu-item");
-
-botoesMenu.forEach(function(botao) {
-
-    botao.addEventListener("click", function() {
-
-        botoesMenu.forEach(function(item) {
-
-            item.classList.remove("active");
-
-        });
-
-        botao.classList.add("active");
-
-    });
-
-});
-
-
-/* =====================================
-   10. NOVO CHAT
-===================================== */
-
-document.getElementById("novoChatBtn")
-    .addEventListener("click", function() {
-
-        mostrarTela(telaInicial);
-
-        mensagemInicial.value = "";
-
-    });
-
-
-/* =====================================
-   11. OUTRAS ÁREAS DO MENU
-===================================== */
-
-document.getElementById("imagensBtn")
-    .addEventListener("click", function() {
-
-        alert("A galeria de imagens será desenvolvida em outra etapa.");
-
-    });
-
-
-document.getElementById("historicoBtn")
-    .addEventListener("click", function() {
-
-        alert("O histórico será desenvolvido na etapa 7.");
-
-    });
-
-
-document.getElementById("configBtn")
-    .addEventListener("click", function() {
-
-        alert("As configurações serão desenvolvidas futuramente.");
-
-    });
-
-
-/* =====================================
-   12. TESTE DE CONEXÃO
-===================================== */
-
-console.log("BYTE iniciado com sucesso!");
-console.log("HTML, CSS e JavaScript conectados!");
+    iniciarByte();
+}
 
