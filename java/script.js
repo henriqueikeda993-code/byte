@@ -1,5 +1,6 @@
 
 
+
 /* =====================================
    1. INICIALIZAÇÃO DO BYTE
 ===================================== */
@@ -144,8 +145,8 @@ function iniciarByte() {
 
     let configuracao = lerArmazenamento(CHAVE_CONFIG, {
         apiKey,
-        endpoint,
-        deployment
+        endpoint:,
+        deployment:
     });
 
     if (!Array.isArray(conversas)) {
@@ -158,6 +159,25 @@ function iniciarByte() {
 
     let conversaAtual = null;
     let aguardandoResposta = false;
+
+    /* =====================================
+   VOZ DO BYTE
+===================================== */
+
+let vozAtiva = true;
+let reconhecimento = null;
+let ouvindo = false;
+
+const SpeechRecognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+if (SpeechRecognition) {
+    reconhecimento = new SpeechRecognition();
+    reconhecimento.lang = "pt-BR";
+    reconhecimento.continuous = false;
+    reconhecimento.interimResults = false;
+}
 
 
     /* =====================================
@@ -666,6 +686,7 @@ Use essas informações como contexto.
             removerDigitando();
 
             adicionarMensagemNaTela(resposta, "byte");
+            falarResposta(resposta);
 
             conversaAtual.mensagens.push({
                 role: "assistant",
@@ -703,8 +724,74 @@ Use essas informações como contexto.
             enviarInicial.disabled = false;
 
             respostaUsuario.focus();
+
         }
     }
+
+
+/* =====================================
+   VOZ DO BYTE - FALAR E ESCUTAR
+===================================== */
+
+// BYTE responde falando
+function falarResposta(texto) {
+
+    if (!vozAtiva || !("speechSynthesis" in window)) {
+        return;
+    }
+
+    window.speechSynthesis.cancel();
+
+    const fala = new SpeechSynthesisUtterance(texto);
+
+    fala.lang = "pt-BR";
+    fala.rate = 1;
+    fala.pitch = 1;
+    fala.volume = 1;
+
+    window.speechSynthesis.speak(fala);
+}
+
+
+// BYTE escuta o usuário
+function escutarUsuario() {
+
+    if (!reconhecimento) {
+        alert("Seu navegador não oferece reconhecimento de voz.");
+        return;
+    }
+
+    if (ouvindo) {
+        reconhecimento.stop();
+        return;
+    }
+
+    reconhecimento.onstart = () => {
+        ouvindo = true;
+        botaoMicrofone.textContent = "🔴 Ouvindo...";
+    };
+
+    reconhecimento.onresult = (event) => {
+
+        const texto = event.results[0][0].transcript;
+
+        if (texto.trim()) {
+            enviarMensagem(texto);
+        }
+    };
+
+    reconhecimento.onerror = (event) => {
+        console.error("Erro no microfone:", event.error);
+    };
+
+    reconhecimento.onend = () => {
+        ouvindo = false;
+        botaoMicrofone.textContent = "🎤 Falar";
+    };
+
+    reconhecimento.start();
+}
+
 
 
     /* =====================================
@@ -1057,6 +1144,81 @@ Use essas informações como contexto.
 
         atualizarMenu(novoChatBtn);
     });
+
+
+
+/* =====================================
+   BOTÕES DE VOZ
+===================================== */
+
+function criarBotaoVoz(texto, elemento, funcao) {
+
+    const botao = document.createElement("button");
+
+    botao.type = "button";
+    botao.textContent = texto;
+
+    botao.style.padding = "10px 15px";
+    botao.style.margin = "6px";
+    botao.style.border = "none";
+    botao.style.borderRadius = "20px";
+    botao.style.background = "#0BBBD0";
+    botao.style.color = "#FFFFFF";
+    botao.style.cursor = "pointer";
+
+    botao.addEventListener("click", funcao);
+
+    elemento.insertAdjacentElement("afterend", botao);
+
+    return botao;
+}
+
+
+// Microfone da tela inicial
+const botaoMicrofoneInicial = criarBotaoVoz(
+    "🎤 Falar",
+    mensagemInicial,
+    escutarUsuario
+);
+
+
+// Microfone do chat
+const botaoMicrofone = criarBotaoVoz(
+    "🎤 Falar",
+    respostaUsuario,
+    escutarUsuario
+);
+
+
+// Controle de voz
+const botaoVoz = document.createElement("button");
+
+botaoVoz.type = "button";
+botaoVoz.textContent = "🔊 Voz ativada";
+
+botaoVoz.style.padding = "10px 15px";
+botaoVoz.style.margin = "6px";
+botaoVoz.style.border = "none";
+botaoVoz.style.borderRadius = "20px";
+botaoVoz.style.background = "#07113F";
+botaoVoz.style.color = "#FFFFFF";
+botaoVoz.style.cursor = "pointer";
+
+botaoVoz.addEventListener("click", () => {
+
+    vozAtiva = !vozAtiva;
+
+    botaoVoz.textContent = vozAtiva
+        ? "🔊 Voz ativada"
+        : "🔇 Voz desativada";
+
+    if (!vozAtiva) {
+        window.speechSynthesis.cancel();
+    }
+});
+
+enviarBtn.insertAdjacentElement("afterend", botaoVoz);
+
 
 
     /* =====================================
