@@ -1,5 +1,6 @@
 
 
+
 * {
   margin: 0;
   padding: 0;
@@ -221,7 +222,7 @@ body {
   opacity: 0.8;
 }
 
-/* CADASTRO */
+/* FORMULÁRIOS */
 .tela-cadastro {
   min-height: calc(100vh - 75px);
   display: flex;
@@ -305,10 +306,51 @@ body {
   background: #14245f;
 }
 
-.erro {
-  color: #d62828;
+.info-perfil {
+  color: #667085;
   font-size: 13px;
-  margin-top: 12px;
+  margin-top: 18px;
+}
+
+/* HISTÓRICO */
+.formulario-historico {
+  max-height: 80vh;
+  overflow-y: auto;
+}
+
+.lista-historico {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.item-historico {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px;
+  border: 1px solid #d6dce7;
+  border-radius: 9px;
+}
+
+.item-historico button {
+  border: none;
+  background: transparent;
+  color: #07113F;
+  cursor: pointer;
+  text-align: left;
+  font-size: 13px;
+}
+
+.item-historico button:hover {
+  color: #078b9b;
+}
+
+.item-historico .excluir-historico {
+  color: #c62828;
+  font-size: 12px;
+  white-space: nowrap;
 }
 
 /* TELA DE CONVERSA */
@@ -505,5 +547,4 @@ body {
     max-width: 90%;
   }
 }
-
 
