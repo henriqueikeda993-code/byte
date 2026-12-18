@@ -144,9 +144,9 @@ function iniciarByte() {
     let conversas = lerArmazenamento(CHAVE_CONVERSAS, []);
 
     let configuracao = lerArmazenamento(CHAVE_CONFIG, {
-        apiKey,
-        endpoint:,
-        deployment:
+         apiKey : "",
+        endpoint : "",
+        deployment : ""
     });
 
     if (!Array.isArray(conversas)) {
